@@ -133,6 +133,7 @@ body {
 }
 
 .editorial-link {
+  position: relative;
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -144,6 +145,38 @@ body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   transition: color 200ms ease, border-color 200ms ease;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--color-brand-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms ease;
+}
+
+.editorial-link > span {
+  transition: transform 220ms ease;
+}
+
+.editorial-link:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+.editorial-link:is(:hover, :focus-visible) > span {
+  transform: translate(4px, -2px);
+}
+
+.nav-section-link[aria-current] .draw-link__text {
+  color: var(--color-accent-light);
+}
+
+.nav-section-link:focus-visible .draw-link__box path,
+.nav-section-link[aria-current] .draw-link__box path {
+  stroke-dashoffset: 0 !important;
 }
 
 .editorial-link:hover {

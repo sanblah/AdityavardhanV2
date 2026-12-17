@@ -31,7 +31,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
     }, [pathname]);
 
     return (
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
             <motion.div
                 key={pathname}
                 initial={{ opacity: 0 }}

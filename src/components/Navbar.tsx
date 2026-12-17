@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DrawLineLink } from "./DrawLineLink";
 import { BrandLogo } from "./BrandLogo";
+import { NavigationLink } from "./home/NavigationLink";
 import { homepageNavigation } from "./home/homepage-content";
 
 const navItems = homepageNavigation;
@@ -14,6 +15,37 @@ export function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
     const pathname = usePathname();
+    const reducedMotion = useReducedMotion();
+    const [activeSection, setActiveSection] = useState("");
+
+    useEffect(() => {
+        if (pathname !== "/") return;
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            let current = "";
+            for (const id of ["practice", "atelier", "commission"]) {
+                const section = document.getElementById(id);
+                if (section && section.getBoundingClientRect().top <= window.innerHeight * 0.35) {
+                    current = id === "commission" ? "/appointment" : `/#${id}`;
+                }
+            }
+            setActiveSection(current);
+        };
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+        schedule();
+        window.addEventListener("scroll", schedule, { passive: true });
+        window.addEventListener("resize", schedule);
+        const observer = new ResizeObserver(schedule);
+        observer.observe(document.body);
+        return () => {
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+            window.removeEventListener("scroll", schedule);
+            window.removeEventListener("resize", schedule);
+        };
+    }, [pathname]);
+    const isActive = (href: string) => pathname === "/" ? activeSection === href : pathname === href;
 
     useEffect(() => {
         const handleScroll = () => {
@@ -66,7 +98,7 @@ export function Navbar() {
         <>
             {/* Desktop Navbar */}
             <motion.nav
-                initial={{ y: -100 }}
+                initial={false}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.8, ease: [0.25, 0.1, 0.25, 1] }}
                 className={`fixed left-0 right-0 top-0 z-50 transition-all duration-500 ${
@@ -94,13 +126,13 @@ export function Navbar() {
                     {/* Desktop Links */}
                     <div className="hidden items-center gap-2 lg:flex">
                         {navItems.map((item) => (
-                            <Link key={item.name} href={item.href} scroll onClick={handleNavClick}>
+                            <NavigationLink key={item.name} href={item.href} onClick={handleNavClick} aria-current={isActive(item.href) ? (pathname === "/" ? "location" : "page") : undefined} className="nav-section-link">
                                 <DrawLineLink
                                     className="text-brand-gold/80"
                                 >
                                     <span
                                         className={`font-body text-[10px] uppercase tracking-[0.16em] transition-colors hover:text-brand-white ${
-                                            pathname === item.href
+                                            isActive(item.href)
                                                 ? "text-brand-gold"
                                                 : "text-brand-white/70"
                                         }`}
@@ -108,7 +140,7 @@ export function Navbar() {
                                         {item.name}
                                     </span>
                                 </DrawLineLink>
-                            </Link>
+                            </NavigationLink>
                         ))}
                     </div>
 
@@ -161,23 +193,23 @@ export function Navbar() {
                             {navItems.map((item, index) => (
                                 <motion.div
                                     key={item.name}
-                                    initial={{ opacity: 0, y: 20 }}
+                                    initial={{ opacity: 0, y: reducedMotion ? 0 : 20 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: 20 }}
-                                    transition={{ delay: index * 0.1 }}
+                                    exit={{ opacity: 0, y: reducedMotion ? 0 : 20 }}
+                                    transition={{ duration: reducedMotion ? 0 : 0.3, delay: reducedMotion ? 0 : index * 0.06 }}
                                 >
-                                    <Link
+                                    <NavigationLink
                                         href={item.href}
-                                        scroll
+                                        aria-current={isActive(item.href) ? (pathname === "/" ? "location" : "page") : undefined}
                                         onClick={handleNavClick}
                                         className={`min-h-12 text-center font-heading text-xl font-book uppercase leading-relaxed tracking-[0.22em] transition-colors hover:text-brand-gold ${
-                                            pathname === item.href
+                                            isActive(item.href)
                                                 ? "text-brand-gold"
                                                 : "text-brand-white"
                                         }`}
                                     >
                                         {item.name}
-                                    </Link>
+                                    </NavigationLink>
                                 </motion.div>
                             ))}
                         </nav>

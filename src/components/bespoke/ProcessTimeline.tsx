@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { BlurFade } from "@/components/ui/magicui/BlurFade";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const defaultSteps = [
@@ -52,7 +53,7 @@ interface ProcessTimelineProps {
 export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the Perfect You" }: ProcessTimelineProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
-    const isMobile = useIsMobile();
+    const isMobile = useIsMobile(1024);
     const reducedMotion = usePrefersReducedMotion();
     const staticLayout = isMobile || reducedMotion;
 
@@ -72,7 +73,7 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
         // The panel is pinned by CSS sticky; GSAP only drives opacity and the
         // progress line. This avoids ScrollTrigger mutating the section's
         // layout while the user scrolls through the process steps.
-        const fade = 0.08;
+        const fade = 0.28;
 
         gsap.set(panels, { autoAlpha: 0 });
         gsap.set(panels[0], { autoAlpha: 1 });
@@ -83,7 +84,7 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
                 trigger: containerRef.current,
                 start: "top top",
                 end: "bottom bottom",
-                scrub: 1,
+                scrub: 0.45,
                 invalidateOnRefresh: true,
             },
         });
@@ -92,8 +93,16 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
             const at = i - fade / 2; // crossfade centred on the boundary
             tl.to(panels[i - 1], { autoAlpha: 0, ease: "none", duration: fade }, at);
             tl.to(panels[i], { autoAlpha: 1, ease: "none", duration: fade }, at);
+            tl.fromTo(panels[i - 1].querySelector(".timeline-image"), { y: 0 }, { y: -22, duration: fade, ease: "none", immediateRender: false }, at);
+            tl.fromTo(panels[i].querySelector(".timeline-image"), { y: 28, scale: 1.025 }, { y: 0, scale: 1, duration: fade + 0.08, ease: "power2.out", immediateRender: false }, at);
+            tl.fromTo(panels[i].querySelectorAll(".timeline-copy > *"), { y: 14, opacity: 0 }, {
+                y: 0, opacity: 1, duration: 0.2, stagger: 0.035, ease: "power2.out", immediateRender: false,
+            }, at + 0.04);
         }
 
+        const marker = containerRef.current.querySelector(".progress-marker");
+        const rail = containerRef.current.querySelector<HTMLElement>(".progress-rail");
+        if (marker && rail) tl.fromTo(marker, { y: 0 }, { y: () => rail.clientHeight, duration: n, ease: "none" }, 0);
         if (progressLine) {
             tl.to(progressLine, { scaleY: 1, ease: "none", duration: n }, 0);
         }
@@ -121,7 +130,7 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
 
                 <div className="mx-auto mt-10 max-w-3xl space-y-14">
                     {steps.map((step) => (
-                        <div key={step.number}>
+                        <BlurFade key={step.number}>
                             <span className="font-heading text-5xl font-book text-brand-gold/20">
                                 {step.number}
                             </span>
@@ -141,7 +150,7 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
                                 />
                                 <div className="absolute inset-0 bg-brand-black/10" />
                             </div>
-                        </div>
+                        </BlurFade>
                     ))}
                 </div>
             </section>
@@ -168,8 +177,10 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
                 </div>
 
                 {/* Gold progress line */}
-                <div className="absolute left-6 top-[26%] h-[58%] w-[1px] bg-brand-white/10 md:left-12">
+                <div aria-hidden="true" className="progress-rail absolute left-6 top-[26%] h-[58%] w-[1px] bg-brand-white/10 md:left-12">
                     <div className="progress-line-fill h-full w-full origin-top bg-brand-gold" />
+                    {steps.map((step, i) => <span key={step.number} className="absolute -left-1 h-px w-[9px] bg-brand-gold/50" style={{ top: `${i / steps.length * 100}%` }} />)}
+                    <span className="progress-marker absolute -left-[3px] -top-[3px] h-[7px] w-[7px] rounded-full bg-brand-gold shadow-[0_0_12px_#a1846c66]" />
                 </div>
 
                 <div className="relative flex-1">
@@ -182,7 +193,7 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
                         >
                             <div className="mx-auto grid h-full w-full max-w-6xl items-center gap-5 overflow-hidden pb-10 md:grid-cols-2 md:gap-12 md:pb-16">
                                 {/* Text */}
-                                <div className="flex flex-col justify-center pl-4 md:pl-12">
+                                <div className="timeline-copy flex flex-col justify-center pl-4 md:pl-12">
                                     <span className="font-heading text-4xl font-book text-brand-gold/20 md:text-6xl lg:text-8xl">
                                         {step.number}
                                     </span>
@@ -194,7 +205,7 @@ export function ProcessTimeline({ steps = defaultSteps, eyebrow = "Steps to the 
                                     </p>
                                 </div>
                                 {/* Image */}
-                                <div className="relative mx-auto aspect-[3/4] h-full max-h-[58vh] w-full max-w-md self-center overflow-hidden rounded-sm">
+                                <div className="timeline-image relative mx-auto aspect-[3/4] h-full max-h-[58vh] w-full max-w-md self-center overflow-hidden rounded-sm">
                                     <Image
                                         src={step.image}
                                         alt={step.imageAlt ?? step.title}

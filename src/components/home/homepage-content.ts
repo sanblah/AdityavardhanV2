@@ -1,7 +1,7 @@
 // Owner's homepage copy. Example proof figures intentionally omitted.
 export const homepageNavigation = [
     { name: "The Practice", href: "/#practice" },
-    { name: "Selected Work", href: "/#selected-work" },
+    { name: "Selected Work", href: "/lookbook" },
     { name: "The Atelier", href: "/#atelier" },
     { name: "Begin a Commission", href: "/appointment" },
 ];
@@ -31,11 +31,4 @@ export const homepageProcess = [
         image: "/images/edited/edited-11.jpg",
         imageAlt: "Close-up of a client adjusting the cuff of his fitted rust suit",
     },
-];
-
-export const commissions = [
-    { category: "Tailoring", title: "The quiet suit" },
-    { category: "Contemporary Indianwear", title: "The soft Jodhpuri" },
-    { category: "Evening", title: "The dinner jacket" },
-    { category: "Ceremonial", title: "The embroidered sherwani" },
 ];
