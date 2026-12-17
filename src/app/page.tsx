@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
     return (
-        <main id="main-content" className="relative">
+        <main id="main-content" className="homepage relative">
             <div id="practice" className="relative isolate">
                 <div className="sticky top-0 motion-reduce:static"><Hero /></div>
                 <PracticeIntroduction />

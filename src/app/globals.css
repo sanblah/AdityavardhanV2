@@ -110,6 +110,17 @@ body {
   font-weight: 300;
 }
 
+.homepage {
+  --text-lg: 1.0625rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.4375rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2.125rem;
+  --text-5xl: 2.8125rem;
+  --text-6xl: 3.5rem;
+  --text-8xl: 5.625rem;
+}
+
 .editorial-label {
   font-size: 0.65rem;
   line-height: 1.8;
@@ -119,7 +130,7 @@ body {
 }
 
 .editorial-heading {
-  font-size: clamp(2.1rem, 4.5vw, 4.5rem);
+  font-size: clamp(2rem, 4.2vw, 4.25rem);
   line-height: 1.15;
   letter-spacing: -0.035em;
   font-weight: 300;
