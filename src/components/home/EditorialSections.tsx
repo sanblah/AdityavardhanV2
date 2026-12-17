@@ -8,10 +8,12 @@ export function PracticeIntroduction() {
     return (
         <div className="relative flex min-h-[65svh] items-end overflow-hidden rounded-t-[50%_1.5rem] md:min-h-[85svh] md:rounded-t-[50%_2.5rem]">
             <Image src="/images/parallax/parallax-1.jpg" alt="A relaxed conversation at the Adityavardhan atelier" fill sizes="100vw" className="object-cover object-[center_40%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-black via-brand-black/25 to-transparent" />
-            <div className="relative mx-auto w-full max-w-7xl px-6 pb-14 pt-48 md:px-12 md:pb-20">
-                <BlurFade><p className="editorial-label">It all begins with you</p></BlurFade>
-                <BlurFade delay={0.12}><h2 className="editorial-heading mt-5 max-w-2xl">You want more than<br className="hidden md:block" /> what is available.</h2></BlurFade>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-full bg-gradient-to-t from-brand-black/60 to-transparent" />
+            <div className="relative w-full bg-[linear-gradient(to_bottom,transparent,rgba(20,16,17,0.72)_12rem,rgba(20,16,17,0.84))]">
+                <div className="mx-auto max-w-7xl px-6 pb-14 pt-48 md:px-12 md:pb-20">
+                    <p className="text-xs font-medium uppercase tracking-[0.18em] text-white">It all begins with you</p>
+                    <h2 className="editorial-heading mt-5 max-w-2xl text-white">You want more than<br className="hidden md:block" /> what is available.</h2>
+                </div>
             </div>
         </div>
     );

@@ -1,7 +1,6 @@
 // Owner's homepage copy. Example proof figures intentionally omitted.
 export const homepageNavigation = [
     { name: "The Practice", href: "/#practice" },
-    { name: "Selected Work", href: "/lookbook" },
     { name: "The Atelier", href: "/#atelier" },
     { name: "Begin a Commission", href: "/appointment" },
 ];
